@@ -29,3 +29,30 @@ to wake) and keeps no data across restarts. Demonstration script: [docs/DEMONSTR
 | Replay benchmark (reproducible) and forecast-error ML pipeline with pre-registered rules | ML model **not trained** (insufficient data); no cost-aware policy (no price data) |
 | Responsive UI verified at 6 viewports; public ₹0 deployment; CI (backend, frontend, Python, Docker, collector lock, catalogue) | Execution is simulated unless a Kubernetes cluster is connected |
 
+
+## Reproducing the project
+
+Prerequisites: Node.js 20+, npm, Git; Python 3.11+ only for the legacy `fastapi_service` tests.
+
+1. Clone and install:
+   ```
+   git clone https://github.com/AaneyaSabharwal/CarbonRoute-AS.git
+   cd CarbonRoute-AS
+   npm --prefix backend install
+   npm --prefix frontend install
+   ```
+2. Configure: copy `.env.example` to `.env` and fill in the values described in `docs/ENVIRONMENT.md`
+   (`JWT_SECRET`, `ADMIN_PASSWORD`, and `ELECTRICITY_MAPS_API_KEY` for live carbon data; without the key, demo mode still works).
+3. Run locally: `npm --prefix backend run dev` (API on port 5000) and `npm --prefix frontend run dev` (web app).
+4. Tests and checks: `npm --prefix backend run typecheck`, `npm --prefix backend test`,
+   `npm --prefix frontend run typecheck`, `npm --prefix frontend test`,
+   `python -m unittest discover -s fastapi_service/tests`.
+5. Research pipeline (needs collected data, see `docs/COLLECTOR.md`, `docs/EXPERIMENTS.md`, `docs/ML.md`):
+   `npm --prefix backend run collect`, `run coverage`, `run benchmark`, `run ml`, `run report`, `run demo`.
+6. Accounts: there is no self-registration. Sign in as the administrator and create student or evaluator
+   accounts on the Account page (or `npm --prefix backend run user:create`).
+7. Deployment: `render.yaml` and `docs/STAGING.md` describe the Render staging setup; the GitHub Pages
+   frontend is built by CI with the repository variable `VITE_API_URL`.
+
+Live staging: web https://carbonroute-staging-web.onrender.com, API https://carbonroute-staging-api.onrender.com/api/health,
+Pages https://aaneyasabharwal.github.io/CarbonRoute-AS/ (the free API sleeps and takes about a minute to wake).
